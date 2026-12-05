@@ -1,8 +1,23 @@
 import dotenv from "dotenv";
-
+import {z} from "zod";
 dotenv.config();
 
+const envSchema=z.object({
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    NODE_ENV:z.enum(["development","production","test"]).default("development"),
+});
+
+const result=envSchema.safeParse(process.env);
+
+if (!result.success) {
+    console.error("Invalid environment variables:");
+    console.error(z.treeifyError(result.error));
+    process.exit(1);
+}
+
+
+
 export const env={
-    port: Number(process.env.PORT)||3000,
-    nodeEnv:process.env.NODE_ENV || "development",
-};
+    port:result.data.PORT,
+    nodeEnv:result.data.NODE_ENV,
+}

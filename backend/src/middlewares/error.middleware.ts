@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction} from "express"
+import { AppError } from "../utils/AppError.js";
 
 export const errorHandler=(
     err:Error,
@@ -6,9 +7,22 @@ export const errorHandler=(
     res:Response,
     next:NextFunction
 )=>{
-    console.error(err);
-    res.status(500).json({
+    if (res.headersSent) {
+    return next(err);
+    }
+
+
+     console.error(err);
+
+    if(err instanceof AppError){
+     return res.status(err.statusCode).json({
+        success:false,
+        message:err.message,
+      });
+    }else{   
+     return res.status(500).json({
         success:false,
         message:"Internal Server Error"
-    });
+      });
+    }
 };
