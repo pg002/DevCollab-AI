@@ -1,15 +1,31 @@
 import mongoose from "mongoose";
 
+import {env} from "./env.js";
 
 
-export async function connectDB(){
-    try 
-    { await mongoose.connect("mongodb://127.0.0.1:27017/devcollab_ai");
+export async function connectDB() {
+    try {
+        await mongoose.connect(env.mongodbUri);
         console.log("MongoDB connected successfully");
-        }
-    catch(error){
+    } catch (error) {
         console.error("MongoDB connection failed:", error);
-        process.exit(1);
+        throw error;
     }
-     
 }
+export async function disconnectDB() {
+    try {
+        await mongoose.connection.close();
+        console.log("MongoDB disconnected successfully");
+    } catch (error) {
+        console.error("MongoDB disconnection failed:", error);
+        throw error;
+    }
+}
+
+mongoose.connection.on("disconnected",()=>{
+      console.log("MongoDB disconnected");
+});
+
+mongoose.connection.on("error",(error)=>{
+    console.error("MongoDB connection error:",error);
+})
